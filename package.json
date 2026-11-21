@@ -9,6 +9,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@langchain/core": "^1.5.0",
+    "@langchain/langgraph": "^1.7.5",
     "@supabase/supabase-js": "^2.57.4",
     "next": "^16.0.0",
     "pdf-lib": "^1.17.1",
