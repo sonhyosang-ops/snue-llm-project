@@ -28,10 +28,9 @@ export async function POST(request: Request) {
   try {
     const admin = await requireAdmin(request);
     const { email: rawEmail, role = "user" } = await request.json() as { email?: string; role?: Role };
-    // 메일은 공백을 지우고 소문자로 맞춘다. 학교 도메인(ALLOWED_EMAIL_DOMAIN) 메일만 받는다.
+    // 메일은 공백을 지우고 소문자로 맞춘다. 도메인은 제한하지 않고 주소 형식만 확인한다.
     const email = rawEmail?.trim().toLowerCase();
-    const domain = process.env.ALLOWED_EMAIL_DOMAIN ?? "baegotnuri.es.kr";
-    if (!email?.endsWith(`@${domain}`)) throw new Error(`@${domain} 이메일만 등록할 수 있습니다.`);
+    if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("이메일 주소를 확인해 주세요.");
     // 화면이 보낸 역할 값을 그대로 믿지 않고, 정해진 세 가지 중 하나인지 서버에서 다시 확인한다.
     if (!ROLES.includes(role)) throw new Error("역할은 관리자, 교장·교감, 교사 중 하나여야 합니다.");
     // 관리자가 실수로 자기 권한을 내리면 아무도 관리자 화면에 들어올 수 없게 되므로 막는다.

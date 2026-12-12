@@ -53,10 +53,9 @@ export type SkippedRow = { line: number; email: string; reason: string };
 export type UserCsvResult = { rows: UserRow[]; skipped: SkippedRow[]; notice: string };
 
 // CSV 칸 배열을 "등록할 줄"과 "건너뛸 줄"로 나눈다.
-//   - domain     : 허용 메일 도메인(예: baegotnuri.es.kr)
 //   - adminEmail : 업로드하는 관리자 본인 메일. 자기 권한을 내리는 줄을 막는 데 쓴다.
 // 첫 줄에 "이메일"·"역할" 같은 머리글이 있으면 그 열을 쓰고, 첫 줄이 바로 메일이면 1열=메일, 2열=역할로 본다.
-export function interpretUserCsv(table: string[][], domain: string, adminEmail: string): UserCsvResult {
+export function interpretUserCsv(table: string[][], adminEmail: string): UserCsvResult {
   const header = (table[0] ?? []).map(normalize);
   let emailIndex = header.findIndex((name) => EMAIL_HEADERS.includes(name));
   let roleIndex = header.findIndex((name) => ROLE_HEADERS.includes(name));
@@ -78,7 +77,7 @@ export function interpretUserCsv(table: string[][], domain: string, adminEmail: 
     // 역할 칸이 비어 있으면 가장 흔한 교사로 등록한다.
     const role = rawRole ? ROLE_NAMES[normalize(rawRole)] : "user";
     if (!email) return skipped.push({ line, email: "", reason: "메일 주소가 비어 있음" });
-    if (!/^[^\s@]+@[^\s@]+$/.test(email) || !email.endsWith(`@${domain}`)) return skipped.push({ line, email, reason: `@${domain} 메일이 아님` });
+    if (!/^[^\s@]+@[^\s@]+$/.test(email)) return skipped.push({ line, email, reason: "메일 주소 형식이 아님" });
     if (!role) return skipped.push({ line, email, reason: `알 수 없는 역할 '${rawRole}' (관리자 / 교장·교감 / 교사 중 하나)` });
     if (seen.has(email)) return skipped.push({ line, email, reason: "파일 안에서 중복(앞 줄의 내용으로 등록)" });
     if (email === adminEmail && role !== "admin") return skipped.push({ line, email, reason: "자기 자신의 관리자 권한은 내릴 수 없음" });

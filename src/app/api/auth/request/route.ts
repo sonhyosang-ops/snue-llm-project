@@ -2,7 +2,7 @@
 // POST /api/auth/request — 로그인 링크(매직 링크) 메일 요청
 //
 // 비밀번호 없이, 메일로 받은 일회용 링크를 눌러 로그인하는 방식이다.
-//   1) 학교 도메인 메일인지, 관리자가 허용한 메일인지 서버에서 먼저 확인한다.
+//   1) 관리자가 허용한 메일인지 서버에서 먼저 확인한다(도메인 제한 없음).
 //   2) Supabase Auth에 링크 발송을 요청한다. 실제 메일은 Supabase에 연결한 SMTP(Resend)가 보낸다.
 //   3) 사용자가 링크를 누르면 /auth/callback 화면으로 돌아와 로그인이 끝난다.
 // 허용되지 않은 메일에는 메일 자체를 보내지 않으므로 발송 한도와 비용을 아낄 수 있다.
@@ -18,11 +18,10 @@ function messageOf(error: unknown) {
 
 export async function POST(request: Request) {
   try {
-    // 1) 메일 형식과 도메인 확인
+    // 1) 메일 형식 확인. 도메인은 따지지 않고, 아래 허용 목록(관리자가 등록한 메일)만 본다.
     const { email: rawEmail } = await request.json() as { email?: string };
     const email = rawEmail?.trim().toLowerCase();
-    const domain = process.env.ALLOWED_EMAIL_DOMAIN ?? "baegotnuri.es.kr";
-    if (!email?.endsWith(`@${domain}`)) throw new Error(`@${domain} 이메일만 사용할 수 있습니다.`);
+    if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) throw new Error("이메일 주소를 확인해 주세요.");
 
     // 허용 목록 확인은 RLS를 넘어서 읽어야 하므로 service 키 연결을 쓴다.
     const { data: allowed, error: allowedError } = await serviceSupabase()

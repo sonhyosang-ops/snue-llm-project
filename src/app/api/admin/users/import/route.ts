@@ -21,8 +21,7 @@ export async function POST(request: Request) {
     const table = parseCsv(csv);
     if (table.length > MAX_ROWS + 1) throw new Error(`한 번에 ${MAX_ROWS}줄까지만 올릴 수 있습니다.`);
 
-    const domain = process.env.ALLOWED_EMAIL_DOMAIN ?? "baegotnuri.es.kr";
-    const { rows, skipped, notice } = interpretUserCsv(table, domain, admin.email);
+    const { rows, skipped, notice } = interpretUserCsv(table, admin.email);
 
     // 새로 등록하는 사람과 역할만 바뀌는 사람을 구분해 알려 주려고 기존 명단을 먼저 읽는다.
     const supabase = serviceSupabase();
