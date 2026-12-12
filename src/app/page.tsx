@@ -253,9 +253,9 @@ export default function Home() {
     return <button key={index} type="button" className={active ? "cite active" : "cite"} onClick={() => { setActiveTurn(turnIndex); selectSource(number - 1); }} aria-label={`근거 ${number} 보기`}>[{number}]</button>;
   });
 
-  // 로그인 전 화면: 학교 메일 입력 → 로그인 링크 받기
+  // 로그인 전 화면: 등록된 메일 입력 → 로그인 링크 받기
   if (!token) {
-    return <main className="login-shell"><section className="login-card"><p className="eyebrow">배곧누리초등학교</p><h1>학교 업무<br />매뉴얼 도우미</h1><p>등록된 교직원만 이용할 수 있습니다.</p><form onSubmit={requestLogin}><label>학교 이메일<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@baegotnuri.es.kr" required /></label><button disabled={busy}>{busy ? "보내는 중…" : "로그인 링크 받기"}</button></form>{message && <p className="notice">{message}</p>}</section></main>;
+    return <main className="login-shell"><section className="login-card"><p className="eyebrow">배곧누리초등학교</p><h1>학교 업무<br />매뉴얼 도우미</h1><p>등록된 교직원만 이용할 수 있습니다.</p><form onSubmit={requestLogin}><label>이메일<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@baegotnuri.es.kr" required /></label><button disabled={busy}>{busy ? "보내는 중…" : "로그인 링크 받기"}</button></form>{message && <p className="notice">{message}</p>}</section></main>;
   }
 
   // 로그인 후 화면: 왼쪽(장·최근 질문) / 가운데(질문·결과) / 오른쪽(근거) 세 단.
